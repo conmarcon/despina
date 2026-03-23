@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Despina Name Info</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: linear-gradient(180deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);
+            background-attachment: fixed;
+            color: white;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 360px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.3);
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .flags-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .flag-icon {
+            font-size: 30px;
+            cursor: pointer;
+            filter: grayscale(1);
+            transition: 0.2s;
+        }
+
+        .flag-icon.active {
+            filter: grayscale(0);
+            transform: scale(1.2);
+        }
+
+        h1 {
+            color: #D4AF37;
+            letter-spacing: 3px;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .intro {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 15px;
+            border-left: 4px solid #D4AF37;
+            font-style: italic;
+            text-align: left;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .menu-item {
+            background: rgba(255,255,255,0.1);
+            margin-bottom: 12px;
+            padding: 18px;
+            border-radius: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .menu-item:active { background: rgba(212, 175, 55, 0.3); }
+        .menu-item i { color: #D4AF37; width: 20px; font-size: 1.2rem; }
+
+        /* Pop-up Overlay */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup {
+            background: white;
+            color: #333;
+            width: 85%;
+            max-width: 320px;
+            border-radius: 20px;
+            overflow: hidden;
+            text-align: left;
+            position: relative; /* Για να κλειδώσει το X στη γωνία */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .popup-head {
+            background: linear-gradient(to right, #1a2a6c, #801313);
+            color: white;
+            padding: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding-right: 40px; /* Χώρος για το X */
+        }
+
+        .popup-text {
+            padding: 25px;
+            line-height: 1.7;
+            font-size: 1.1rem;
+            color: #222;
+        }
+
+        .x-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1;
+            z-index: 10000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="flags-row">
+            <span id="f-el" class="flag-icon active" onclick="changeL('el')">🇬🇷</span>
+            <span id="f-en" class="flag-icon" onclick="changeL('en')">🇬🇧</span>
+            <span id="f-fr" class="flag-icon" onclick="changeL('fr')">🇫🇷</span>
+            <span id="f-de" class="flag-icon" onclick="changeL('de')">🇩🇪</span>
+        </div>
+
+        <h1 id="main-name">ΔΕΣΠΟΙΝΑ</h1>
+        
+        <p id="main-intro" class="intro">
+            "Η Αρχόντισσα της ζωής. Ένα όνομα που ξεκινά από τα αρχαία μυστήρια και φτάνει έως τη γαλήνη της Παναγίας, συμβολίζοντας την ευγένεια και την εσωτερική δύναμη."
+        </p>
+
+        <div class="menu-item" onclick="openP(0)">
+            <i class="fas fa-scroll"></i> <span id="btn-0">Ετυμολογία & Σημασία</span>
+        </div>
+        <div class="menu-item" onclick="openP(1)">
+            <i class="fas fa-landmark"></i> <span id="btn-1">Μυθολογική Υπόσταση</span>
+        </div>
+        <div class="menu-item" onclick="openP(2)">
+            <i class="fas fa-cross"></i> <span id="btn-2">Χριστιανική Παράδοση</span>
+        </div>
+        <div class="menu-item" onclick="openP(3)">
+            <i class="fas fa-sparkles"></i> <span id="btn-3">Προσωπικότητα</span>
+        </div>
+    </div>
+
+    <div id="overlay" onclick="closeP()">
+        <div class="popup" onclick="event.stopPropagation()">
+            <div class="x-close" onclick="closeP()">&times;</div>
+            <div class="popup-head" id="pop-title">Τίτλος</div>
+            <div class="popup-text" id="pop-desc">Περιγραφή...</div>
+        </div>
+    </div>
+
+    <script>
+        var lang = 'el';
+        var data = {
+            el: {
+                n: "ΔΕΣΠΟΙΝΑ",
+                i: '"Η Αρχόντισσα της ζωής. Ένα όνομα που ξεκινά από τα αρχαία μυστήρια και φτάνει έως τη γαλήνη της Παναγίας, συμβολίζοντας την ευγένεια και την εσωτερική δύναμη."',
+                b: ["Ετυμολογία & Σημασία", "Μυθολογική Υπόσταση", "Χριστιανική Παράδοση", "Προσωπικότητα"],
+                d: [
+                    "Προέρχεται από την αρχαιοελληνική λέξη 'δέσποινα', ο θηλυκός τύπος του 'δεσπότης'. Σημαίνει την Κυρία του οίκου, την Αρχόντισσα, τη Βασίλισσα.",
+                    "Στην αρχαία Ελλάδα, η Δέσποινα ήταν μια σημαντική θεότητα των Αρκάδων, κόρη της Δήμητρας. Το όνομά της ήταν ιερό και κρυφό.",
+                    "Σήμερα, το όνομα είναι συνδεδεμένο με την Παναγία, την 'Δέσποινα του κόσμου'. Δηλώνει τον σεβασμό και την πνευματική αρχοντιά.",
+                    "Μια Δέσποινα διακρίνεται για την αξιοπρέπεια, τη φροντίδα για την οικογένεια και την έμφυτη ικανότητα να καθοδηγεί με ευγένεια."
+                ]
+            },
+            en: {
+                n: "DESPINA",
+                i: '"The Lady of the House. A name rooted in ancient mysteries and the grace of the Virgin Mary, symbolizing nobility and inner strength."',
+                b: ["Etymology & Meaning", "Mythological Origins", "Christian Tradition", "Personality"],
+                d: [
+                    "From the ancient Greek word 'despoina', the feminine form of 'despot'. It means the Lady of the house, the Queen.",
+                    "In ancient Greece, Despina was a sacred deity, daughter of Demeter. Her true name was a secret known only to the initiated.",
+                    "Today, it is linked to the Virgin Mary, the 'Lady of the World', symbolizing protection and spiritual grace.",
+                    "Characterized by dignity, being the pillar of the home, and an innate ability to lead with grace."
+                ]
+            },
+            fr: {
+                n: "DESPINA",
+                i: '"La Dame. Un nom enraciné dans les mystères antiques et la grâce de la Vierge Marie, symbolisant la noblesse et la force intérieure."',
+                b: ["Étymologie", "Mythologie", "Tradition", "Personnalité"],
+                d: [
+                    "Vient du mot grec 'despoina', signifiant la Dame de la maison, la Reine. Elle incarne la souveraineté.",
+                    "Déesse des mystères d'Arcadie, fille de Déméter. Son nom sacré était tenu secret par les fidèles.",
+                    "Lié à la Vierge Marie, symbolisant la protection, la bonté et la noblesse d'esprit.",
+                    "Distinguée par son élégance naturelle, sa force intérieure et son dévouement familial."
+                ]
+            },
+            de: {
+                n: "DESPINA",
+                i: '"Die Herrin. Ein Name, verwurzelt in antiken Mysterien und der Gnade der Jungfrau Maria, Symbol für Adel und innere Stärke."',
+                b: ["Etymologie", "Mythologie", "Tradition", "Persönlichkeit"],
+                d: [
+                    "Vom altgriechischen 'despoina', die Herrin des Hauses. Es steht für Autorität und Anmut.",
+                    "Eine antike arkadische Göttin, Tochter der Demeter. Ihr Name war so heilig, dass er nicht ausgesprochen wurde.",
+                    "Verbunden mit der Jungfrau Maria, steht der Name für göttlichen Schutz und Reinheit.",
+                    "Gekennzeichnet durch Verantwortungsbewusstsein, Stärke und eine noble Ausstrahlung."
+                ]
+            }
+        };
+
+        function changeL(l) {
+            lang = l;
+            document.getElementById('main-name').innerHTML = data[l].n;
+            document.getElementById('main-intro').innerHTML = data[l].i;
+            document.getElementById('btn-0').innerHTML = data[l].b[0];
+            document.getElementById('btn-1').innerHTML = data[l].b[1];
+            document.getElementById('btn-2').innerHTML = data[l].b[2];
+            document.getElementById('btn-3').innerHTML = data[l].b[3];
+            
+            var flags = document.getElementsByClassName('flag-icon');
+            for(var i=0; i<flags.length; i++) { flags[i].classList.remove('active'); }
+            document.getElementById('f-'+l).classList.add('active');
+        }
+
+        function openP(idx) {
+            document.getElementById('pop-title').innerHTML = data[lang].b[idx];
+            document.getElementById('pop-desc').innerHTML = data[lang].d[idx];
+            document.getElementById('overlay').style.display = 'flex';
+        }
+
+        function closeP() {
+            document.getElementById('overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
